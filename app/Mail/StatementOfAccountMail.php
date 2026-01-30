@@ -8,7 +8,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class StatementOfAccountMail extends Mailable implements ShouldQueue
 {
@@ -16,42 +18,45 @@ class StatementOfAccountMail extends Mailable implements ShouldQueue
 
     public Account $account;
 
-    /**
-     * Create a new message instance.
-     */
     public function __construct(Account $account)
     {
         $this->account = $account;
     }
 
-    /**
-     * Get the message envelope.
-     */
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Statement of Account',
+            from: new Address(
+                config('mail.from.address'),
+                config('mail.from.name')
+            ),
+            subject: 'Statement of Account'
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
     public function content(): Content
     {
         return new Content(
-            view: 'emails.soa', // make sure this view exists
+            view: 'emails.soa',
             with: [
                 'account' => $this->account
             ]
         );
     }
 
-    /**
-     * Get the attachments for the message.
-     */
     public function attachments(): array
     {
         return [];
+    }
+
+    // Optional debug
+    public function build()
+    {
+        Log::info('Sending SOA email', [
+            'to' => $this->account->customer->email,
+            'from' => config('mail.from')
+        ]);
+
+        return $this;
     }
 }

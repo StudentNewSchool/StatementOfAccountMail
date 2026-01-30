@@ -88,3 +88,4 @@ require __DIR__ . '/auth.php';
 // the Email, View, and Job, use dispatch with a delay of 5 seconds. 
 // Use mailtrap for your email testing.
 
+//https://github.com/StudentNewSchool/SOA_UPDATED.git
